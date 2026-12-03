@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { nav } from "@/config/site";
+import { categoryNav } from "@/lib/site-config";
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-export const SiteNav = () => {
+export const Nav = () => {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -25,7 +26,7 @@ export const SiteNav = () => {
           </button>
         </div>
         <ul className={`${open ? "grid gap-1 pb-3" : "hidden"} lg:flex lg:flex-wrap lg:gap-0 lg:pb-0`}>
-          {nav.map((item) => {
+          {[...nav, ...categoryNav].map((item) => {
             const active = isActive(pathname, item.href);
             return (
               <li key={item.href}>

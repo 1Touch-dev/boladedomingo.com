@@ -4,7 +4,7 @@ import { HOME_ARTICLE_ENDPOINT } from "@/lib/cmsEndpoints";
 import { pageMetadata } from "@/lib/seo";
 import { Container, PageHeader } from "@/components/ui";
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata({
   title: "Notícias",

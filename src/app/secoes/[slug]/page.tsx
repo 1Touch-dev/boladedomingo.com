@@ -6,7 +6,8 @@ import { pageMetadata } from "@/lib/seo";
 import type { ISlugPageProps } from "@/types";
 import { Container, Crumb, PageHeader } from "@/components/ui";
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 export const generateStaticParams = () => publicArticleFeeds.map((feed) => ({ slug: feed.slug }));
 

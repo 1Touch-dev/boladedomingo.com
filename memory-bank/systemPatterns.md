@@ -24,7 +24,11 @@ Interfaces use an `I` prefix. Enums use an `Enum` suffix. See `memory-bank/api-p
 
 ## Sports client
 
-Editorial notes come from Brazil CMS: `GET {NEXT_PUBLIC_CMS_URL}/ai-articles?targetWebsite={NEXT_PUBLIC_WEBSITE_KEY}`. Defaults are `https://api.boladedomingo.com/api` and `boladedomingo.com`. `src/lib/deskArticles.ts` maps the catalog onto `IArticle` and the desk renders that list. `articlesApis` uses the Axios `HttpService` for the same path. `SportsSync` warms the article query only.
+Editorial notes come from Brazil CMS: `GET {NEXT_PUBLIC_CMS_URL}/ai-articles?targetWebsite={NEXT_PUBLIC_WEBSITE_KEY}`. Defaults are `https://api.boladedomingo.com/api` and `boladedomingo.com`. `src/lib/deskArticles.ts` maps the catalog onto `IArticle` and the desk renders that list. Those fetches are `cache: "no-store"`. `articlesApis` uses the Axios `HttpService` for the same path. `SportsSync` warms the article query only.
+
+Masthead search debounces 250ms, then calls `GET /api/search?search=`, which sets `search` on `/ai-articles`. Praças, tardes, and seções stay in the shell payload.
+
+The article page calls `loadArticleSentiment` and renders `ReaderReaction` with that payload. Posts still go to `/sentiment/events` from the client.
 
 Scheduled articles in the future and `publishState=needs_review` stay off the desk. If the catalog is empty or the host fails, pages render explicit empty states rather than local fallback content.
 

@@ -32,7 +32,8 @@ function BrandFallback() {
 function SlideMedia(props: { slide: EditorialSlide }) {
   const { slide } = props;
   const [failed, setFailed] = useState(false);
-  const showImage = Boolean(slide.imageUrl) && !failed;
+  const imageUrl = slide.imageUrl ?? "";
+  const showImage = Boolean(imageUrl) && !failed;
 
   useEffect(() => {
     setFailed(false);
@@ -41,12 +42,13 @@ function SlideMedia(props: { slide: EditorialSlide }) {
   return (
     <div className="absolute inset-0">
       {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={slide.imageUrl}
+        <Image
+          src={imageUrl}
           alt=""
-          className="h-full w-full object-cover"
-          loading="eager"
+          fill
+          unoptimized
+          priority
+          className="object-cover"
           onError={() => setFailed(true)}
         />
       ) : (

@@ -66,7 +66,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     entry(`/resultados/${fixture.id}`, new Date(fixture.startsAt), "weekly", 0.5),
   );
 
-  return [...staticEntries, ...pracaEntries, ...categoriaEntries, ...feedEntries, ...articleEntries, ...resultadoEntries];
+  return [...staticEntries, ...pracaEntries, ...categoriaEntries, ...feedEntries, ...articleEntries, ...resultadoEntries].slice(0, 45000);
 };
 
 export default sitemap;

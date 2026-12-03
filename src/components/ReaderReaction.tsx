@@ -2,20 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { envConfig } from "@/config/env";
+import type { ISentimentEvent } from "@/lib/sentiment";
 
 interface IReaderReactionProps {
   slug: string;
   articleId: string;
-}
-
-interface ISentimentEvent {
-  sourceType?: string;
-  sourceId?: string;
-  text?: string;
-  status?: string;
-  createdAt?: string;
-  metadata?: { slug?: string; reaction?: string };
-  analysis?: { overallLabel?: string };
+  initialEvents?: ISentimentEvent[];
 }
 
 const reactions = ["like", "love", "haha", "wow", "sad", "angry", "dislike"] as const;
@@ -35,8 +27,8 @@ const belongs = (event: ISentimentEvent, slug: string) =>
 const labelOf = (event: ISentimentEvent) => (event.analysis?.overallLabel || "").toLowerCase();
 
 export const ReaderReaction = (props: IReaderReactionProps) => {
-  const { slug, articleId } = props;
-  const [events, setEvents] = useState<ISentimentEvent[]>([]);
+  const { slug, articleId, initialEvents = [] } = props;
+  const [events, setEvents] = useState<ISentimentEvent[]>(initialEvents);
   const [comment, setComment] = useState("");
   const [pendingComments, setPendingComments] = useState<string[]>([]);
   const [note, setNote] = useState("");

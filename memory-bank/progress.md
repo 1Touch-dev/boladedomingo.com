@@ -17,6 +17,9 @@ Launch desk for Bola de Domingo / `boladedomingo.com`.
 - Newsletter client posts to the Brazil CMS `/subscriptions/subscribe`
 - Footer signup uses React Hook Form (`useForm`, `register`, `isSubmitting`)
 - News catalog: `GET /ai-articles?targetWebsite=boladedomingo.com` on `api.boladedomingo.com`. Home, notícias, categorias, search, sitemap, and RSS use it. No local article fallback remains.
+- Search box debounces, then `GET /api/search?search=` reads `/ai-articles?search=`. Praças, tardes, and seções still filter locally.
+- Article route is `force-dynamic` with `dynamicParams`. It loads sentiment events before `ReaderReaction`.
+- CMS HTML is not ISR-cached: layout has no `revalidate`, article fetches are `no-store`, and document routes send `Cache-Control: no-store`. Public HTML changes after the next deploy.
 - Fixtures catalog: `GET /football/matches?website=boladedomingo.com` on `api.boladedomingo.com`. Home, calendário, resultados, praça pages, tarde pages, and live-derived tables use it. No local fixture fallback remains.
 - Static taxonomy for praças, tardes, and categorias lives in `src/data/taxonomy.ts`.
 - Removed non-core API extras: editorial hero, partner banner placements, popup banners, and reader reaction/sentiment.
@@ -25,7 +28,7 @@ Launch desk for Bola de Domingo / `boladedomingo.com`.
 
 ## Left
 
-- IndexNow key file (this host is not in the CMS key table)
+- IndexNow key in CMS `indexNowKeys.ts`, then set `INDEXNOW_KEY` so `/indexnow-key.txt` and `submitIndexNow` go live
 - Add live endpoints for praça/tarde/category descriptors if the CMS starts owning that taxonomy too
 
 ## Known

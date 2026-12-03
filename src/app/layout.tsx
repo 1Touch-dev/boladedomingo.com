@@ -6,8 +6,6 @@ import { site } from "@/config/site";
 import { SiteShell } from "@/components/SiteShell";
 import "./globals.css";
 
-export const revalidate = 120;
-
 const outfit = Outfit({
   subsets: ["latin"],
   variable: "--font-outfit",

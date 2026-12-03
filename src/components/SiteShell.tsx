@@ -6,7 +6,7 @@ import { HOME_ARTICLE_ENDPOINT, publicArticleFeeds } from "@/lib/cmsEndpoints";
 import { loadArticlesByEndpoint } from "@/lib/deskArticles";
 import { DeskDate } from "@/components/DeskDate";
 import { FooterNewsletter } from "@/components/FooterNewsletter";
-import { SiteNav } from "@/components/SiteNav";
+import { Nav } from "@/components/Nav";
 import { SiteSearch } from "@/components/SiteSearch";
 import { Container } from "@/components/ui";
 import { SearchKindEnum } from "@/types";
@@ -91,7 +91,7 @@ export const SiteShell = async (props: ISiteShellProps) => {
             </div>
           </Container>
         </div>
-        <SiteNav />
+        <Nav />
       </header>
       <main id="conteudo" className="flex-1">
         {children}

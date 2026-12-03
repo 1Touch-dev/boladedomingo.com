@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HOME_ARTICLE_ENDPOINT } from "@/lib/cmsEndpoints";
 import { loadArticleDocument, loadArticlesByEndpoint } from "@/lib/deskArticles";
+import { submitIndexNow } from "@/lib/indexnow";
+import { loadArticleSentiment } from "@/lib/sentiment";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ArticleCardImage } from "@/components/ArticleCardImage";
 import { formatPublished } from "@/lib/format";
@@ -10,15 +12,15 @@ import { FaqAccordion } from "@/components/FaqAccordion";
 import { ReaderReaction } from "@/components/ReaderReaction";
 import { SocialShare } from "@/components/SocialShare";
 import { VideoBlock } from "@/components/VideoBlock";
-import { Container, Crumb } from "@/components/ui";
+import { Container, Crumb as Breadcrumb } from "@/components/ui";
 import { site } from "@/config/site";
 import type { ISlugPageProps } from "@/types";
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 
 const jsonScript = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
-// Generate and cache articles on first visit so CMS outages do not fail the build.
 export const generateStaticParams = (): { slug: string }[] => [];
 
 export const generateMetadata = async (props: ISlugPageProps): Promise<Metadata> => {
@@ -48,6 +50,8 @@ const ArticlePage = async (props: ISlugPageProps) => {
   if (doc === "missing") notFound();
   if (doc === "down") throw new Error("Article unavailable");
 
+  const sentiment = await loadArticleSentiment(doc.slug);
+  void submitIndexNow([`/noticias/${doc.slug}`]);
   const stories = await loadArticlesByEndpoint(HOME_ARTICLE_ENDPOINT, 40);
   const others = stories.filter((item) => item.slug !== doc.slug);
   const sameSection = others.filter((item) => item.sectionLabel && item.sectionLabel === doc.sectionLabel);
@@ -58,7 +62,7 @@ const ArticlePage = async (props: ISlugPageProps) => {
       {doc.jsonLd.map((schema, index) => (
         <script key={`ld-${index}`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonScript(schema) }} />
       ))}
-      <Crumb
+      <Breadcrumb
         items={[
           { href: "/", label: "Início" },
           { href: "/noticias", label: "Notícias" },
@@ -82,7 +86,7 @@ const ArticlePage = async (props: ISlugPageProps) => {
         <VideoBlock videos={doc.videos} />
         <FaqAccordion items={doc.faq} />
         <SocialShare url={`${site.url}/noticias/${doc.slug}`} title={doc.title} />
-        <ReaderReaction slug={doc.slug} articleId={doc.id} />
+        <ReaderReaction slug={doc.slug} articleId={doc.id} initialEvents={sentiment} />
       </article>
       {more.length > 0 ? (
         <aside className="mx-auto mt-12 max-w-3xl border-t border-line pt-6">

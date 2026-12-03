@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TeamLogo } from "@/components/TeamLogo";
 import { Container, PageHeader } from "@/components/ui";
+import { site } from "@/config/site";
 import { getMatchPage } from "@/lib/football";
 import { pageMetadata } from "@/lib/seo";
 
@@ -40,8 +41,23 @@ const MatchDetailPage = async (props: PageProps) => {
   const score =
     match.home.score != null && match.away.score != null ? `${match.home.score}–${match.away.score}` : "vs";
 
+  const sportsEvent = {
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    name: `${match.home.name} × ${match.away.name}`,
+    startDate: match.date,
+    sport: "Soccer",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    location: { "@type": "Place", name: match.venue || site.city },
+    homeTeam: { "@type": "SportsTeam", name: match.home.name },
+    awayTeam: { "@type": "SportsTeam", name: match.away.name },
+    organizer: { "@type": "NewsMediaOrganization", name: site.name, url: site.url },
+  };
+
   return (
     <Container className="py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(sportsEvent).replace(/</g, "\\u003c") }} />
       <PageHeader
         kicker={match.round || match.statusLabel}
         title={`${match.home.name} × ${match.away.name}`}

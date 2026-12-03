@@ -26,11 +26,13 @@ const agents = [
   "YouBot",
 ];
 
+const DISALLOW = ["/api/", "/newsletter/unsubscribe"];
+
 const robots = (): MetadataRoute.Robots => ({
   rules: agents.map((userAgent) => ({
     userAgent,
     allow: "/",
-    disallow: ["/newsletter/unsubscribe"],
+    disallow: DISALLOW,
   })),
   sitemap: [`${site.url}/sitemap.xml`, `${site.url}/news-sitemap.xml`],
   host: site.domain,

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Crest } from "@/components/ui";
 import { matchesSearch } from "@/lib/format";
-import type { ISearchItem } from "@/types";
+import { SearchKindEnum, type ISearchItem } from "@/types";
 
 interface ISiteSearchProps {
   items: ISearchItem[];
@@ -14,6 +14,12 @@ interface ISiteSearchProps {
 interface ISearchThumbProps {
   item: ISearchItem;
 }
+
+const isSearchItem = (item: unknown): item is ISearchItem => {
+  if (typeof item !== "object" || item === null) return false;
+  const row = item as ISearchItem;
+  return typeof row.href === "string" && typeof row.title === "string" && typeof row.subtitle === "string" && typeof row.type === "string";
+};
 
 const SearchThumb = (props: ISearchThumbProps) => {
   const { item } = props;
@@ -50,16 +56,21 @@ export const SiteSearch = (props: ISiteSearchProps) => {
   const { items } = props;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [articleHits, setArticleHits] = useState<ISearchItem[] | null>(null);
   const [shortcut, setShortcut] = useState("Ctrl K");
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const needle = query.trim();
 
-  const results =
-    query.trim().length > 1
-      ? items
-          .filter((item) => matchesSearch(query, item.title, item.subtitle, item.href))
-          .slice(0, 8)
-      : [];
+  const localMatches =
+    needle.length > 1 ? items.filter((item) => matchesSearch(needle, item.title, item.subtitle, item.href)) : [];
+  const notes =
+    articleHits && debouncedQuery === needle
+      ? articleHits
+      : localMatches.filter((item) => item.type === SearchKindEnum.NOTA);
+  const places = localMatches.filter((item) => item.type !== SearchKindEnum.NOTA);
+  const results = needle.length > 1 ? [...notes, ...places].slice(0, 8) : [];
 
   const handleOpen = useCallback(() => {
     setOpen(true);
@@ -92,6 +103,41 @@ export const SiteSearch = (props: ISiteSearchProps) => {
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+
+  useEffect(() => {
+    const debounceTimer = window.setTimeout(() => setDebouncedQuery(query.trim()), 250);
+    return () => window.clearTimeout(debounceTimer);
+  }, [query]);
+
+  useEffect(() => {
+    if (debouncedQuery.length < 2) {
+      setArticleHits(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const run = async () => {
+      try {
+        const response = await fetch(`/api/search?search=${encodeURIComponent(debouncedQuery)}`, {
+          signal: controller.signal,
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) {
+          setArticleHits(null);
+          return;
+        }
+        const body: unknown = await response.json();
+        const data = typeof body === "object" && body !== null && "data" in body ? body.data : [];
+        const rows = Array.isArray(data) ? data.filter(isSearchItem) : [];
+        setArticleHits(rows);
+      } catch {
+        if (!controller.signal.aborted) setArticleHits(null);
+      }
+    };
+
+    void run();
+    return () => controller.abort();
+  }, [debouncedQuery]);
 
   useEffect(() => {
     const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);

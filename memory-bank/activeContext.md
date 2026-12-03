@@ -18,10 +18,13 @@ Launch desk for `boladedomingo.com`: Sunday football across Brazil, read from S�
 
 ## Next
 
-- IndexNow key file only after CMS adds `boladedomingo.com` to `indexNowKeys.ts`. Do not invent a key.
+- IndexNow helper reads `INDEXNOW_KEY`. Do not invent a key. The key file stays 404 until that env var is set, and the CMS `indexNowKeys.ts` table still does not list this host.
 
 ## Recent
 
+- API freshness: homepage, notícias, seção, and the article route are `force-dynamic`. Article fetches use `cache: "no-store"`. HTML routes send `Cache-Control: no-store`. Root layout no longer sets `revalidate`.
+- Search debounces and calls `/api/search`, which queries `/ai-articles?search=`. Praças, tardes, and seções stay local.
+- Article page loads `/sentiment/events` on the server and passes them into `ReaderReaction`.
 - `/secoes` lists every Postman article endpoint (HomePage through Other). Each opens `/secoes/[slug]` and loads that exact `endpoint`. Article by slug stays on `/noticias/[slug]`.
 
 - Masthead mark now renders as an inline premium `BD` block in `SiteShell`, so the header no longer depends on `/logo.png` route resolution.

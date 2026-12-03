@@ -111,7 +111,7 @@ const fetchEndpointPage = async (endpoint: string, page: number, limit: number):
   const response = await fetch(url, {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(ARTICLE_FETCH_TIMEOUT_MS),
-    next: { revalidate: 120 },
+    cache: "no-store",
   });
   if (!response.ok) return { rows: [], total: null, totalPages: 1 };
 
@@ -154,7 +154,7 @@ const fetchCover = cache(async (slug: string): Promise<string | undefined> => {
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(ARTICLE_FETCH_TIMEOUT_MS),
-      next: { revalidate: 120 },
+      cache: "no-store",
     });
     if (!response.ok) return undefined;
     const payload: unknown = await response.json();
@@ -281,7 +281,7 @@ export const loadArticleDocument = cache(async (slug: string): Promise<ILoadedAr
     const response = await fetch(url, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(ARTICLE_FETCH_TIMEOUT_MS),
-      next: { revalidate: 120 },
+      cache: "no-store",
     });
     if (response.status === 404) return "missing";
     if (!response.ok) return "down";
@@ -319,3 +319,30 @@ export const loadArticleDocument = cache(async (slug: string): Promise<ILoadedAr
     return "down";
   }
 });
+
+export const searchDeskArticles = async (query: string, limit = 8): Promise<IArticle[]> => {
+  const needle = query.trim();
+  if (needle.length < 2) return [];
+
+  try {
+    const url = new URL(`${envConfig.apiBaseUrl}/ai-articles`);
+    url.searchParams.set("targetWebsite", envConfig.targetWebsite);
+    url.searchParams.set("page", "1");
+    url.searchParams.set("limit", String(Math.min(Math.max(limit, 1), 20)));
+    url.searchParams.set("sort", "createdAt");
+    url.searchParams.set("order", "desc");
+    url.searchParams.set("search", needle);
+
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(ARTICLE_FETCH_TIMEOUT_MS),
+    });
+    if (!response.ok) return [];
+
+    const body: unknown = await response.json();
+    return dedupeSort(mapRows(readCmsList(body).rows)).slice(0, limit);
+  } catch {
+    return [];
+  }
+};

@@ -15,7 +15,14 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
   rewrites: async () => [{ source: "/favicon.ico", destination: "/icon" }],
-  redirects: async () => [
+  async redirects() {
+    return [
+    {
+      source: "/:path*",
+      has: [{ type: "host", value: "www.boladedomingo.com" }],
+      destination: "https://boladedomingo.com/:path*",
+      permanent: true,
+    },
     { source: "/about", destination: "/sobre", permanent: true },
     { source: "/contact", destination: "/contato", permanent: true },
     { source: "/privacy", destination: "/privacidade", permanent: true },
@@ -79,7 +86,8 @@ const nextConfig: NextConfig = {
     { source: "/feed", destination: "/rss.xml", permanent: true },
     { source: "/rss", destination: "/rss.xml", permanent: true },
     { source: "/feed.xml", destination: "/rss.xml", permanent: true },
-  ],
+    ];
+  },
   headers: async () => [
     {
       source: "/:path*",
@@ -106,6 +114,10 @@ const nextConfig: NextConfig = {
         { key: "Content-Type", value: "application/xml; charset=utf-8" },
       ],
     },
+    ...["/", "/:section((?!.*\\.).+)", "/:section((?!.*\\.).+)/:slug((?!.*\\.).+)"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "no-store, max-age=0" }],
+    })),
   ],
 };
 
